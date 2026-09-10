@@ -9,8 +9,8 @@ Contributors:      johnjamesjacoby
 Tags:              user, signups, admin, multisite
 Requires PHP:      7.2
 Requires at least: 5.2
-Tested up to:      5.8
-Stable tag:        5.0.2
+Tested up to:      6.9
+Stable tag:        5.0.3
 
 == Description ==
 
@@ -81,6 +81,11 @@ I'm not really sure! Please test it with your favorite ones and let me know!
 * Development: https://github.com/stuttter/wp-user-signups/discussions
 
 == Changelog ==
+
+= [5.0.3] - 2026-09-10 =
+* Fix activation keys passed to the signup completion actions
+* Fix users not appearing after being added from the single-site UI
+* Support Composer Installers 2 while retaining version 1 compatibility
 
 = [5.0.2] - 2021-05-29 =
 * Update author info
