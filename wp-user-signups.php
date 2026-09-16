@@ -9,10 +9,10 @@
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       wp-user-signups
- * Requires at least: 5.2
+ * Requires at least: 6.4
  * Requires PHP:      7.4
  * Tested up to:      7.1
- * Version:           5.1.0
+ * Version:           5.1.1
  */
 
 // Exit if accessed directly
