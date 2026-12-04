@@ -1,5 +1,9 @@
 ## Unreleased
 
+## 5.1.2 (2026-12-04)
+
+* Declare compatibility with WordPress 7.2
+
 ## 5.1.1 (2026-09-16)
 
 * Require WordPress 6.4 or newer
