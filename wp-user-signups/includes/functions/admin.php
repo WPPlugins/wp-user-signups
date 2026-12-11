@@ -10,6 +10,60 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * Register the plugin's admin icons.
+ *
+ * @since 5.2.0
+ * @return void
+ */
+function wp_signups_register_icons() {
+	if (
+		! function_exists( 'wp_is_valid_icon_name' ) ||
+		! function_exists( 'wp_register_icon_collection' ) ||
+		! function_exists( 'wp_register_icon' )
+	) {
+		return;
+	}
+
+	$registered = wp_register_icon_collection(
+		'wp-user-signups',
+		array(
+			'label'       => __( 'WP User Signups', 'wp-user-signups' ),
+			'description' => __( 'Icons used by WP User Signups.', 'wp-user-signups' ),
+			'public'      => false,
+		)
+	);
+	if ( ! $registered ) {
+		return;
+	}
+
+	wp_register_icon(
+		'wp-user-signups/user-signup',
+		array(
+			'label'     => __( 'User signup', 'wp-user-signups' ),
+			'file_path' => wp_signups_get_plugin_path() . 'assets/icons/user-signup.svg',
+		)
+	);
+}
+
+/**
+ * Return the admin menu icon.
+ *
+ * WordPress 7.2 and newer can render registered SVG icons in admin menus.
+ * Older versions continue to use the existing Dashicon.
+ *
+ * @since 5.2.0
+ *
+ * @return string Namespaced icon name or Dashicon class.
+ */
+function wp_signups_get_menu_icon() {
+	return function_exists( 'wp_is_valid_icon_name' )
+		&& function_exists( 'wp_get_icon' )
+		&& '' !== wp_get_icon( 'wp-user-signups/user-signup' )
+		? 'wp-user-signups/user-signup'
+		: 'dashicons-flag';
+}
+
+/**
  * Add menus in network and site dashboards
  *
  * @since 1.0.0
@@ -31,7 +85,7 @@ function wp_signups_add_menu_item() {
 		: 70;
 
 	// Network management of all signups
-	$hooks[] = add_menu_page( esc_html__( 'Sign ups', 'wp-user-signups' ), esc_html__( 'Sign ups', 'wp-user-signups' ), 'manage_signups', 'signups', 'wp_signups_output_list_page', 'dashicons-flag', $position );
+	$hooks[] = add_menu_page( esc_html__( 'Sign ups', 'wp-user-signups' ), esc_html__( 'Sign ups', 'wp-user-signups' ), 'manage_signups', 'signups', 'wp_signups_output_list_page', wp_signups_get_menu_icon(), $position );
 	$hooks[] = $add_new = add_submenu_page( 'signups', esc_html__( 'Add New Signup', 'wp-user-signups' ), esc_html__( 'Add New', 'wp-user-signups' ), 'edit_signups', 'signup_edit', 'wp_signups_output_edit_page' );
 
 	// Remove if user cannot create
@@ -201,6 +255,30 @@ function wp_signups_check_action_nonce( $action ) {
 }
 
 /**
+ * Remove site details from submitted values if the user cannot create sites.
+ *
+ * @since 5.2.0
+ *
+ * @param array<string, mixed> $values Submitted signup values.
+ * @return array<string, mixed> Signup values.
+ */
+function wp_signups_filter_submitted_site_fields( $values ) {
+	if ( wp_signups_current_user_can_create_sites() ) {
+		return $values;
+	}
+
+	// Omitted keys leave an existing signup's stored site details unchanged.
+	return array_diff_key(
+		$values,
+		array(
+			'domain' => true,
+			'path'   => true,
+			'title'  => true,
+		)
+	);
+}
+
+/**
  * Handle submission of the list page
  *
  * Handles bulk actions for the list page. Redirects back to itself after
@@ -325,7 +403,7 @@ function wp_signups_handle_actions() {
 			}
 
 			// Update
-			$values = wp_unslash( $_POST );
+			$values = wp_signups_filter_submitted_site_fields( wp_unslash( $_POST ) );
 			$result = $signup->update( $values );
 
 			// Bail if an error occurred
@@ -343,7 +421,7 @@ function wp_signups_handle_actions() {
 			check_admin_referer( 'signup_add' );
 
 			// Update
-			$values = wp_unslash( $_POST );
+			$values = wp_signups_filter_submitted_site_fields( wp_unslash( $_POST ) );
 			$result = WP_Signup::create( $values );
 
 			// Bail if an error occurred
@@ -414,7 +492,7 @@ function wp_signups_output_edit_page() {
 	?>
 
 	<form method="post" action="<?php echo esc_url( $action_url ); ?>" novalidate="novalidate">
-		<?php if ( wp_signups_is_multisite() ) : ?>
+		<?php if ( wp_signups_current_user_can_create_sites() ) : ?>
 			<h3><?php esc_html_e( 'Site', 'wp-user-signups' ); ?></h3>
 			<p><?php esc_html_e( 'These details are for a new site at the same time as a user. (Empty if there is no site.)', 'wp-user-signups' ); ?></p>
 			<table class="form-table">
